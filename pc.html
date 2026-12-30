@@ -1,0 +1,1390 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>그녀는 오늘도 PC방이야</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Jua&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-deep: #0b0e1a;
+      --neon-cyan: #22e6ff;
+      --neon-pink: #ff4fa3;
+      --neon-amber: #ffbe4f;
+      --neon-purple: #8b5cf6;
+      --glass-bg: rgba(13, 18, 36, 0.78);
+      --glass-border: rgba(255, 255, 255, 0.14);
+      --text-main: #f5f7ff;
+      --text-sub: #b7c2e2;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-deep);
+      color: var(--text-main);
+      font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    #game-wrapper {
+      position: relative;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: #090c17;
+    }
+
+    /* ================= 배경 씬 ================= */
+    #scene-bg {
+      position: absolute;
+      inset: 0;
+      transition: background 0.9s ease, opacity 0.6s ease;
+      overflow: hidden;
+    }
+
+    /* PC방 전경 */
+    .bg-pc-hall {
+      background:
+        radial-gradient(circle at 18% 22%, rgba(34, 230, 255, 0.22), transparent 42%),
+        radial-gradient(circle at 82% 28%, rgba(255, 79, 163, 0.20), transparent 40%),
+        radial-gradient(circle at 50% 90%, rgba(139, 92, 246, 0.22), transparent 45%),
+        linear-gradient(180deg, #0b1024 0%, #101633 55%, #080b16 100%);
+    }
+
+    /* 42번 구석자리 */
+    .bg-seat-42 {
+      background:
+        radial-gradient(circle at 72% 45%, rgba(34, 230, 255, 0.26), transparent 36%),
+        radial-gradient(circle at 25% 30%, rgba(255, 79, 163, 0.18), transparent 42%),
+        linear-gradient(180deg, #0c1228 0%, #131936 58%, #090c18 100%);
+    }
+
+    /* 카운터 / 라면 코너 */
+    .bg-ramen-bar {
+      background:
+        radial-gradient(circle at 50% 25%, rgba(255, 190, 79, 0.28), transparent 44%),
+        radial-gradient(circle at 15% 70%, rgba(255, 79, 163, 0.18), transparent 42%),
+        linear-gradient(180deg, #1b1422 0%, #20172b 56%, #0c0a14 100%);
+    }
+
+    /* 새벽 편의점 앞 / 귀갓길 */
+    .bg-dawn-street {
+      background:
+        radial-gradient(circle at 30% 20%, rgba(255, 155, 113, 0.30), transparent 45%),
+        radial-gradient(circle at 80% 15%, rgba(139, 92, 246, 0.28), transparent 45%),
+        linear-gradient(180deg, #1a1f3d 0%, #2d234a 52%, #131426 100%);
+    }
+
+    /* 스캔라인 및 네온 그리드 */
+    .grid-overlay {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+      background-size: 48px 48px;
+      pointer-events: none;
+    }
+
+    .scanlines {
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(0, 0, 0, 0.08),
+        rgba(0, 0, 0, 0.08) 1px,
+        transparent 1px,
+        transparent 3px
+      );
+      pointer-events: none;
+      opacity: 0.5;
+    }
+
+    /* 배경 소품 레이어 (SVG 모니터 실루엣 등) */
+    #scene-props {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.9;
+    }
+
+    /* 떠다니는 파티클 */
+    #particles {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .particle {
+      position: absolute;
+      border-radius: 50%;
+      opacity: 0.45;
+      animation: floatUp linear infinite;
+    }
+
+    @keyframes floatUp {
+      0% { transform: translateY(105vh) scale(0.8); opacity: 0; }
+      15% { opacity: 0.55; }
+      85% { opacity: 0.45; }
+      100% { transform: translateY(-10vh) scale(1.2); opacity: 0; }
+    }
+
+    /* ================= 타이틀 화면 ================= */
+    #title-screen {
+      position: absolute;
+      inset: 0;
+      z-index: 40;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background:
+        radial-gradient(circle at 50% 35%, rgba(255, 79, 163, 0.22), transparent 50%),
+        radial-gradient(circle at 20% 70%, rgba(34, 230, 255, 0.18), transparent 45%),
+        rgba(8, 11, 24, 0.72);
+      backdrop-filter: blur(4px);
+      transition: opacity 0.6s ease, visibility 0.6s ease;
+    }
+
+    #title-screen.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .title-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 16px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--neon-cyan);
+      background: rgba(34, 230, 255, 0.1);
+      border: 1px solid rgba(34, 230, 255, 0.35);
+      box-shadow: 0 0 18px rgba(34, 230, 255, 0.2);
+      margin-bottom: 20px;
+    }
+
+    .title-logo {
+      font-family: 'Jua', 'Noto Sans KR', sans-serif;
+      font-size: clamp(2.4rem, 6.5vw, 4.4rem);
+      text-align: center;
+      line-height: 1.2;
+      color: #ffffff;
+      text-shadow:
+        0 0 14px rgba(255, 79, 163, 0.85),
+        0 0 36px rgba(34, 230, 255, 0.45);
+      margin-bottom: 14px;
+    }
+
+    .title-sub {
+      font-size: clamp(0.95rem, 2.2vw, 1.15rem);
+      color: var(--text-sub);
+      text-align: center;
+      margin-bottom: 38px;
+      line-height: 1.6;
+    }
+
+    .btn-primary {
+      cursor: pointer;
+      border: none;
+      outline: none;
+      padding: 15px 44px;
+      border-radius: 999px;
+      font-family: 'Noto Sans KR', sans-serif;
+      font-size: 1.12rem;
+      font-weight: 700;
+      color: #fff;
+      background: linear-gradient(135deg, #ff4fa3 0%, #8b5cf6 55%, #22e6ff 100%);
+      box-shadow: 0 8px 28px rgba(255, 79, 163, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.25) inset;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px) scale(1.03);
+      box-shadow: 0 12px 34px rgba(255, 79, 163, 0.6), 0 0 22px rgba(34, 230, 255, 0.4);
+      filter: brightness(1.06);
+    }
+
+    .btn-primary:active {
+      transform: translateY(1px) scale(0.98);
+    }
+
+    /* ================= 상단 HUD ================= */
+    #hud {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 20px;
+      background: linear-gradient(180deg, rgba(8, 11, 24, 0.78) 0%, transparent 100%);
+      flex-wrap: wrap;
+    }
+
+    .hud-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .chapter-pill {
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(16, 22, 46, 0.8);
+      border: 1px solid rgba(34, 230, 255, 0.35);
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--neon-cyan);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    }
+
+    .affection-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(16, 22, 46, 0.8);
+      border: 1px solid rgba(255, 79, 163, 0.38);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    }
+
+    .heart-icon {
+      color: var(--neon-pink);
+      font-size: 1rem;
+      animation: heartbeat 1.8s ease-in-out infinite;
+    }
+
+    @keyframes heartbeat {
+      0%, 100% { transform: scale(1); }
+      15% { transform: scale(1.22); }
+      30% { transform: scale(1); }
+    }
+
+    .affection-track {
+      width: 96px;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      overflow: hidden;
+    }
+
+    .affection-fill {
+      height: 100%;
+      width: 30%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #ff7eb8, #ff4fa3, #ffbe4f);
+      transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: 0 0 10px rgba(255, 79, 163, 0.7);
+    }
+
+    .affection-val {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #ffd3e8;
+      min-width: 36px;
+      text-align: right;
+    }
+
+    .hud-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hud-btn {
+      cursor: pointer;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--glass-border);
+      background: rgba(16, 22, 46, 0.78);
+      color: var(--text-main);
+      font-family: 'Noto Sans KR', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 500;
+      transition: background 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+    }
+
+    .hud-btn:hover {
+      background: rgba(34, 230, 255, 0.18);
+      border-color: rgba(34, 230, 255, 0.5);
+      transform: translateY(-1px);
+    }
+
+    /* ================= 캐릭터 영역 ================= */
+    #character-stage {
+      position: absolute;
+      inset: 0;
+      bottom: 160px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      pointer-events: none;
+      z-index: 10;
+      transition: opacity 0.45s ease;
+    }
+
+    #character-stage.hidden {
+      opacity: 0;
+    }
+
+    #yujin-wrap {
+      width: min(360px, 78vw);
+      height: min(470px, 62dvh);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      filter: drop-shadow(0 18px 34px rgba(0, 0, 0, 0.65));
+      transition: transform 0.35s ease, filter 0.35s ease;
+      transform-origin: bottom center;
+    }
+
+    .anim-bounce {
+      animation: charBounce 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes charBounce {
+      0% { transform: translateY(0) scale(1); }
+      35% { transform: translateY(-16px) scale(1.03); }
+      70% { transform: translateY(2px) scale(0.99); }
+      100% { transform: translateY(0) scale(1); }
+    }
+
+    .anim-shake {
+      animation: charShake 0.4s ease;
+    }
+
+    @keyframes charShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-8px); }
+      50% { transform: translateX(8px); }
+      75% { transform: translateX(-5px); }
+    }
+
+    .anim-blush {
+      filter: drop-shadow(0 0 26px rgba(255, 79, 163, 0.55)) drop-shadow(0 18px 34px rgba(0, 0, 0, 0.65)) !important;
+    }
+
+    /* 호감도 상승 플로팅 하트 */
+    .floating-heart {
+      position: fixed;
+      z-index: 35;
+      pointer-events: none;
+      font-weight: 900;
+      font-size: 1.2rem;
+      color: #ff6fb5;
+      text-shadow: 0 0 12px rgba(255, 79, 163, 0.9);
+      animation: heartRise 1.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes heartRise {
+      0% { opacity: 0; transform: translate(-50%, 10px) scale(0.7); }
+      20% { opacity: 1; transform: translate(-50%, -12px) scale(1.15); }
+      100% { opacity: 0; transform: translate(-50%, -74px) scale(1); }
+    }
+
+    /* ================= 선택지 ================= */
+    #choices-container {
+      position: absolute;
+      left: 50%;
+      top: 44%;
+      transform: translate(-50%, -50%);
+      z-index: 28;
+      width: min(560px, 92vw);
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    #choices-container.show {
+      display: flex;
+      animation: fadePop 0.3s ease;
+    }
+
+    @keyframes fadePop {
+      from { opacity: 0; transform: translate(-50%, -46%) scale(0.96); }
+      to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    }
+
+    .choice-btn {
+      cursor: pointer;
+      width: 100%;
+      padding: 15px 22px;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(14, 19, 40, 0.88);
+      backdrop-filter: blur(12px);
+      color: var(--text-main);
+      font-family: 'Noto Sans KR', sans-serif;
+      font-size: 1rem;
+      font-weight: 500;
+      text-align: left;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.48);
+      transition: transform 0.18s ease, border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .choice-btn::before {
+      content: '▸';
+      color: var(--neon-cyan);
+      font-weight: 900;
+      transition: transform 0.18s ease, color 0.18s ease;
+    }
+
+    .choice-btn:hover {
+      transform: translateX(6px);
+      background: rgba(34, 230, 255, 0.18);
+      border-color: var(--neon-cyan);
+      box-shadow: 0 10px 28px rgba(34, 230, 255, 0.22);
+    }
+
+    .choice-btn:hover::before {
+      transform: translateX(3px);
+      color: var(--neon-pink);
+    }
+
+    /* ================= 하단 대화창 ================= */
+    #dialogue-box {
+      position: absolute;
+      left: 50%;
+      bottom: 20px;
+      transform: translateX(-50%);
+      z-index: 25;
+      width: min(920px, 94vw);
+      min-height: 152px;
+      padding: 26px 28px 22px;
+      border-radius: 22px;
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(14px);
+      box-shadow: 0 16px 42px rgba(0, 0, 0, 0.58), 0 0 0 1px rgba(255, 255, 255, 0.05) inset;
+      cursor: pointer;
+    }
+
+    #speaker-tag {
+      position: absolute;
+      top: -18px;
+      left: 24px;
+      padding: 6px 20px;
+      border-radius: 999px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      color: #fff;
+      background: linear-gradient(135deg, #ff4fa3, #8b5cf6);
+      box-shadow: 0 6px 18px rgba(255, 79, 163, 0.45);
+      transition: background 0.3s ease, opacity 0.25s ease;
+    }
+
+    #speaker-tag.speaker-me {
+      background: linear-gradient(135deg, #22c1e6, #3b82f6);
+      box-shadow: 0 6px 18px rgba(34, 230, 255, 0.35);
+    }
+
+    #speaker-tag.speaker-nar {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    #dialogue-text {
+      font-size: clamp(1rem, 2.2vw, 1.15rem);
+      line-height: 1.72;
+      color: var(--text-main);
+      word-break: keep-all;
+      min-height: 76px;
+    }
+
+    #dialogue-text.narration {
+      color: #d6def5;
+      font-style: normal;
+    }
+
+    .next-indicator {
+      position: absolute;
+      right: 22px;
+      bottom: 14px;
+      font-size: 0.85rem;
+      color: var(--neon-cyan);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+      animation: bounceNext 1.1s ease-in-out infinite;
+    }
+
+    .next-indicator.visible {
+      opacity: 0.95;
+    }
+
+    @keyframes bounceNext {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(4px); }
+    }
+
+    /* ================= 대화 로그 모달 ================= */
+    #log-modal {
+      position: absolute;
+      inset: 0;
+      z-index: 50;
+      background: rgba(5, 8, 18, 0.78);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    #log-modal.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: min(680px, 94vw);
+      max-height: 78vh;
+      border-radius: 22px;
+      background: rgba(14, 19, 38, 0.96);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-header {
+      padding: 18px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .modal-header h2 {
+      font-size: 1.08rem;
+      color: var(--neon-cyan);
+    }
+
+    .modal-body {
+      padding: 16px 22px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .log-item {
+      padding-bottom: 12px;
+      border-bottom: 1px dashed rgba(255, 255, 255, 0.1);
+    }
+
+    .log-speaker {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--neon-pink);
+      margin-bottom: 4px;
+    }
+
+    .log-speaker.me { color: var(--neon-cyan); }
+    .log-speaker.nar { color: #94a3b8; }
+
+    .log-line {
+      font-size: 0.96rem;
+      line-height: 1.6;
+      color: var(--text-main);
+    }
+
+    /* ================= 엔딩 화면 ================= */
+    #ending-screen {
+      position: absolute;
+      inset: 0;
+      z-index: 45;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background:
+        radial-gradient(circle at 50% 30%, rgba(255, 79, 163, 0.25), transparent 52%),
+        rgba(8, 11, 24, 0.88);
+      backdrop-filter: blur(10px);
+    }
+
+    #ending-screen.show {
+      display: flex;
+      animation: fadePop 0.45s ease;
+    }
+
+    .ending-card {
+      width: min(500px, 94vw);
+      padding: 36px 28px;
+      border-radius: 26px;
+      text-align: center;
+      background: rgba(16, 22, 46, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.72), 0 0 36px rgba(255, 79, 163, 0.22);
+    }
+
+    .ending-badge {
+      display: inline-block;
+      padding: 6px 16px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #fff;
+      background: linear-gradient(135deg, #ff4fa3, #8b5cf6);
+      margin-bottom: 16px;
+    }
+
+    .ending-title {
+      font-family: 'Jua', 'Noto Sans KR', sans-serif;
+      font-size: 2rem;
+      margin-bottom: 12px;
+      text-shadow: 0 0 18px rgba(34, 230, 255, 0.4);
+    }
+
+    .ending-desc {
+      color: var(--text-sub);
+      font-size: 0.98rem;
+      line-height: 1.7;
+      margin-bottom: 24px;
+      word-break: keep-all;
+    }
+
+    .ending-score {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 22px;
+      border-radius: 14px;
+      background: rgba(255, 79, 163, 0.14);
+      border: 1px solid rgba(255, 79, 163, 0.4);
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #ffd3e8;
+      margin-bottom: 28px;
+    }
+
+    @media (max-width: 600px) {
+      #dialogue-box {
+        padding: 24px 18px 18px;
+        min-height: 142px;
+        bottom: 12px;
+      }
+      #hud {
+        padding: 10px 12px;
+      }
+      .affection-track {
+        width: 72px;
+      }
+      #character-stage {
+        bottom: 148px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="game-wrapper">
+    <!-- 배경 레이어 -->
+    <div id="scene-bg" class="bg-pc-hall">
+      <div class="grid-overlay"></div>
+      <svg id="scene-props" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice"></svg>
+      <div class="scanlines"></div>
+      <div id="particles"></div>
+    </div>
+
+    <!-- 상단 HUD -->
+    <header id="hud">
+      <div class="hud-left">
+        <div class="chapter-pill" id="chapter-label">PROLOGUE</div>
+        <div class="affection-box" title="백승균의 호감도">
+          <span class="heart-icon">♥</span>
+          <div class="affection-track">
+            <div class="affection-fill" id="affection-fill"></div>
+          </div>
+          <span class="affection-val" id="affection-val">30%</span>
+        </div>
+      </div>
+      <div class="hud-right">
+        <button class="hud-btn" id="btn-log">대화 로그</button>
+        <button class="hud-btn" id="btn-sfx">효과음 ON</button>
+        <button class="hud-btn" id="btn-restart">처음부터</button>
+      </div>
+    </header>
+
+    <!-- 캐릭터 스테이지 -->
+    <main id="character-stage" class="hidden">
+      <div id="yujin-wrap"></div>
+    </main>
+
+    <!-- 선택지 -->
+    <div id="choices-container"></div>
+
+    <!-- 대화창 -->
+    <section id="dialogue-box" role="button" tabindex="0" aria-label="다음 대사로 진행">
+      <div id="speaker-tag" class="speaker-nar">백승균</div>
+      <p id="dialogue-text"></p>
+      <div class="next-indicator" id="next-indicator">클릭하여 계속 ▾</div>
+    </section>
+
+    <!-- 타이틀 화면 -->
+    <section id="title-screen">
+      <div class="title-badge">AM 02:14 • 제로백 PC방 #42</div>
+      <h1 class="title-logo">그녀는 오늘도<br />PC방이야</h1>
+      <p class="title-sub">
+        하소동 청구아파트에서 택시 타고 날아온 남자, 백승균.<br />
+        친구들에겐 절대 비밀인 그와 보내는 새벽의 두근거리는 비주얼 노벨
+      </p>
+      <button class="btn-primary" id="btn-start">게임 시작하기</button>
+    </section>
+
+    <!-- 대화 로그 모달 -->
+    <div id="log-modal">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h2>대화 로그 (Backlog)</h2>
+          <button class="hud-btn" id="btn-close-log">닫기</button>
+        </div>
+        <div class="modal-body" id="log-body"></div>
+      </div>
+    </div>
+
+    <!-- 엔딩 화면 -->
+    <section id="ending-screen">
+      <div class="ending-card">
+        <div class="ending-badge" id="ending-badge">HAPPY ENDING</div>
+        <h2 class="ending-title" id="ending-title">엔딩 제목</h2>
+        <p class="ending-desc" id="ending-desc">엔딩 설명</p>
+        <div class="ending-score">♥ 최종 호감도 <span id="ending-affection">100%</span></div>
+        <div>
+          <button class="btn-primary" id="btn-replay">다시 플레이하기</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // ================= Web Audio API 효과음 =================
+    let sfxEnabled = true;
+    let audioCtx = null;
+
+    function ensureAudio() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+    }
+
+    function playTone(freq, duration = 0.08, type = 'sine', vol = 0.05) {
+      if (!sfxEnabled) return;
+      ensureAudio();
+      if (!audioCtx) return;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + duration);
+    }
+
+    function playSfxClick() { playTone(560, 0.05, 'triangle', 0.04); }
+    function playSfxChoice() { playTone(660, 0.09, 'sine', 0.05); setTimeout(() => playTone(880, 0.12, 'sine', 0.05), 60); }
+    function playSfxHeart() {
+      playTone(523, 0.1, 'sine', 0.05);
+      setTimeout(() => playTone(659, 0.1, 'sine', 0.05), 70);
+      setTimeout(() => playTone(784, 0.18, 'sine', 0.06), 140);
+    }
+
+    // ================= 배경 파티클 생성 =================
+    function initParticles() {
+      const container = document.getElementById('particles');
+      const colors = ['#22e6ff', '#ff4fa3', '#ffbe4f', '#a78bfa'];
+      for (let i = 0; i < 24; i++) {
+        const dot = document.createElement('span');
+        dot.className = 'particle';
+        const size = Math.random() * 5 + 3;
+        dot.style.width = `${size}px`;
+        dot.style.height = `${size}px`;
+        dot.style.left = `${Math.random() * 100}%`;
+        dot.style.background = colors[i % colors.length];
+        dot.style.boxShadow = `0 0 10px ${colors[i % colors.length]}`;
+        dot.style.animationDuration = `${10 + Math.random() * 14}s`;
+        dot.style.animationDelay = `${-Math.random() * 16}s`;
+        container.appendChild(dot);
+      }
+    }
+
+    // ================= 배경 소품 SVG =================
+    function renderSceneProps(scene) {
+      const svg = document.getElementById('scene-props');
+      if (scene === 'pc-hall' || scene === 'seat-42') {
+        svg.innerHTML = `
+          <rect x="60" y="540" width="1320" height="360" fill="rgba(10,14,28,0.65)" />
+          <line x1="60" y1="540" x2="1380" y2="540" stroke="rgba(34,230,255,0.35)" stroke-width="3" />
+          <rect x="130" y="340" width="270" height="165" rx="12" fill="rgba(12,18,38,0.85)" stroke="rgba(34,230,255,0.5)" stroke-width="3"/>
+          <rect x="148" y="358" width="234" height="129" rx="6" fill="rgba(34,230,255,0.12)"/>
+          <rect x="1040" y="340" width="270" height="165" rx="12" fill="rgba(12,18,38,0.85)" stroke="rgba(255,79,163,0.5)" stroke-width="3"/>
+          <rect x="1058" y="358" width="234" height="129" rx="6" fill="rgba(255,79,163,0.12)"/>
+          <rect x="115" y="510" width="300" height="12" rx="4" fill="rgba(34,230,255,0.28)"/>
+          <rect x="1025" y="510" width="300" height="12" rx="4" fill="rgba(255,79,163,0.28)"/>
+          <rect x="540" y="84" width="360" height="58" rx="14" fill="rgba(12,18,38,0.72)" stroke="rgba(34,230,255,0.45)" stroke-width="2.5"/>
+          <text x="720" y="122" text-anchor="middle" fill="rgba(34,230,255,0.85)" font-size="26" font-weight="700" font-family="Jua, Noto Sans KR">제로백 PC방 24H</text>
+          <circle cx="1180" cy="180" r="36" fill="none" stroke="rgba(34,230,255,0.38)" stroke-width="3"/>
+          <text x="1180" y="188" text-anchor="middle" fill="rgba(34,230,255,0.65)" font-size="22" font-weight="700" font-family="Noto Sans KR">42</text>
+        `;
+      } else if (scene === 'ramen-bar') {
+        svg.innerHTML = `
+          <rect x="0" y="560" width="1440" height="340" fill="rgba(20,14,28,0.72)"/>
+          <line x1="0" y1="560" x2="1440" y2="560" stroke="rgba(255,190,79,0.5)" stroke-width="4"/>
+          <rect x="120" y="110" width="1200" height="72" rx="18" fill="rgba(255,190,79,0.08)" stroke="rgba(255,190,79,0.35)" stroke-width="2"/>
+          <text x="720" y="156" text-anchor="middle" fill="rgba(255,190,79,0.75)" font-size="28" font-weight="700" font-family="Jua, Noto Sans KR">★ 제로백 먹거리 존 • 라면 / 소떡소떡 / 아이스티 ★</text>
+          <rect x="180" y="380" width="180" height="180" rx="12" fill="rgba(28,20,40,0.85)" stroke="rgba(255,190,79,0.35)" stroke-width="2"/>
+          <rect x="1080" y="380" width="180" height="180" rx="12" fill="rgba(28,20,40,0.85)" stroke="rgba(255,79,163,0.35)" stroke-width="2"/>
+        `;
+      } else {
+        svg.innerHTML = `
+          <circle cx="280" cy="190" r="64" fill="rgba(255,190,130,0.18)"/>
+          <circle cx="280" cy="190" r="34" fill="rgba(255,215,170,0.28)"/>
+          <rect x="0" y="540" width="1440" height="360" fill="rgba(12,14,30,0.75)"/>
+          <rect x="90" y="320" width="140" height="220" fill="rgba(18,22,48,0.85)"/>
+          <rect x="250" y="270" width="180" height="270" fill="rgba(22,26,56,0.85)"/>
+          <rect x="1020" y="290" width="190" height="250" fill="rgba(22,26,56,0.85)"/>
+          <rect x="1230" y="360" width="140" height="180" fill="rgba(18,22,48,0.85)"/>
+          <!-- 택시 표지판 -->
+          <rect x="1140" y="420" width="140" height="52" rx="10" fill="rgba(255,190,79,0.16)" stroke="rgba(255,190,79,0.75)" stroke-width="3"/>
+          <text x="1210" y="454" text-anchor="middle" fill="#ffbe4f" font-size="22" font-weight="900" font-family="Noto Sans KR">TAXI</text>
+          <line x1="1210" y1="472" x2="1210" y2="540" stroke="rgba(255,190,79,0.65)" stroke-width="4"/>
+          <line x1="0" y1="540" x2="1440" y2="540" stroke="rgba(255,155,113,0.4)" stroke-width="3"/>
+        `;
+      }
+    }
+
+    // ================= 백승균 SVG 포트레이트 (표정 변화) =================
+    function getYujinSVG(expr = 'normal') {
+      let eyes = '';
+      let mouth = '';
+      let brows = '';
+      let blush = '';
+      let extra = '';
+
+      if (expr === 'happy') {
+        eyes = `
+          <path d="M126 168 Q138 156 150 168" fill="none" stroke="#1e2235" stroke-width="4.5" stroke-linecap="round"/>
+          <path d="M190 168 Q202 156 214 168" fill="none" stroke="#1e2235" stroke-width="4.5" stroke-linecap="round"/>
+        `;
+        brows = `
+          <path d="M122 146 Q138 140 152 146" fill="none" stroke="#222638" stroke-width="3.4" stroke-linecap="round"/>
+          <path d="M188 146 Q202 140 218 146" fill="none" stroke="#222638" stroke-width="3.4" stroke-linecap="round"/>
+        `;
+        mouth = `<path d="M156 198 Q170 213 184 198 Z" fill="#f07f8d" stroke="#6c2e3f" stroke-width="2.5"/>`;
+        blush = `
+          <ellipse cx="122" cy="184" rx="13" ry="6" fill="rgba(255,110,150,0.34)"/>
+          <ellipse cx="218" cy="184" rx="13" ry="6" fill="rgba(255,110,150,0.34)"/>
+        `;
+        extra = `<text x="248" y="106" font-size="24" fill="#ffbe4f">♪</text>`;
+      } else if (expr === 'blush') {
+        eyes = `
+          <ellipse cx="138" cy="168" rx="9" ry="11" fill="#1e2235"/>
+          <circle cx="135" cy="164" r="3.5" fill="#fff"/>
+          <circle cx="141" cy="173" r="1.8" fill="#ff8ec7"/>
+          <ellipse cx="202" cy="168" rx="9" ry="11" fill="#1e2235"/>
+          <circle cx="199" cy="164" r="3.5" fill="#fff"/>
+          <circle cx="205" cy="173" r="1.8" fill="#ff8ec7"/>
+        `;
+        brows = `
+          <path d="M123 150 Q138 144 152 142" fill="none" stroke="#222638" stroke-width="3.4" stroke-linecap="round"/>
+          <path d="M188 142 Q202 144 217 150" fill="none" stroke="#222638" stroke-width="3.4" stroke-linecap="round"/>
+        `;
+        mouth = `<path d="M161 201 Q170 196 179 201" fill="none" stroke="#8a3d52" stroke-width="3" stroke-linecap="round"/>`;
+        blush = `
+          <ellipse cx="122" cy="184" rx="17" ry="8" fill="rgba(255,79,163,0.48)"/>
+          <ellipse cx="218" cy="184" rx="17" ry="8" fill="rgba(255,79,163,0.48)"/>
+          <path d="M236 128 Q242 138 236 146 Q230 138 236 128 Z" fill="#22e6ff" opacity="0.85"/>
+        `;
+        extra = `<text x="246" y="102" font-size="22" fill="#ff4fa3">♥</text>`;
+      } else if (expr === 'pout') {
+        eyes = `
+          <ellipse cx="138" cy="168" rx="8.5" ry="8.5" fill="#1e2235"/>
+          <circle cx="135" cy="165" r="2.8" fill="#fff"/>
+          <ellipse cx="202" cy="168" rx="8.5" ry="8.5" fill="#1e2235"/>
+          <circle cx="199" cy="165" r="2.8" fill="#fff"/>
+        `;
+        brows = `
+          <path d="M123 144 L152 151" fill="none" stroke="#222638" stroke-width="3.6" stroke-linecap="round"/>
+          <path d="M188 151 L217 144" fill="none" stroke="#222638" stroke-width="3.6" stroke-linecap="round"/>
+        `;
+        mouth = `<path d="M161 203 Q170 196 179 203" fill="none" stroke="#7d364a" stroke-width="3.2" stroke-linecap="round"/>`;
+        blush = `
+          <ellipse cx="122" cy="184" rx="11" ry="5" fill="rgba(255,110,160,0.28)"/>
+          <ellipse cx="218" cy="184" rx="11" ry="5" fill="rgba(255,110,160,0.28)"/>
+        `;
+      } else if (expr === 'focused') {
+        eyes = `
+          <rect x="127" y="161" width="22" height="12" rx="5" fill="#1e2235"/>
+          <circle cx="134" cy="165" r="3" fill="#22e6ff"/>
+          <rect x="191" y="161" width="22" height="12" rx="5" fill="#1e2235"/>
+          <circle cx="198" cy="165" r="3" fill="#22e6ff"/>
+        `;
+        brows = `
+          <path d="M122 147 L152 152" fill="none" stroke="#222638" stroke-width="3.6" stroke-linecap="round"/>
+          <path d="M188 152 L218 147" fill="none" stroke="#222638" stroke-width="3.6" stroke-linecap="round"/>
+        `;
+        mouth = `<path d="M160 200 L180 200" fill="none" stroke="#6f3648" stroke-width="3" stroke-linecap="round"/>`;
+        extra = `<text x="246" y="102" font-size="22" fill="#22e6ff">!</text>`;
+      } else {
+        // normal
+        eyes = `
+          <ellipse cx="138" cy="167" rx="9" ry="11" fill="#1e2235"/>
+          <circle cx="135" cy="163" r="3.5" fill="#fff"/>
+          <circle cx="141" cy="172" r="1.8" fill="#22e6ff"/>
+          <ellipse cx="202" cy="167" rx="9" ry="11" fill="#1e2235"/>
+          <circle cx="199" cy="163" r="3.5" fill="#fff"/>
+          <circle cx="205" cy="172" r="1.8" fill="#22e6ff"/>
+        `;
+        brows = `
+          <path d="M122 147 Q138 143 152 146" fill="none" stroke="#222638" stroke-width="3.4" stroke-linecap="round"/>
+          <path d="M188 146 Q202 143 218 147" fill="none" stroke="#222638" stroke-width="3.4" stroke-linecap="round"/>
+        `;
+        mouth = `<path d="M159 199 Q170 206 181 199" fill="none" stroke="#7d364a" stroke-width="3" stroke-linecap="round"/>`;
+        blush = `
+          <ellipse cx="122" cy="184" rx="10" ry="4.5" fill="rgba(255,120,160,0.22)"/>
+          <ellipse cx="218" cy="184" rx="10" ry="4.5" fill="rgba(255,120,160,0.22)"/>
+        `;
+      }
+
+      return `
+        <svg viewBox="0 0 340 430" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="bsgHair" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#2c3147"/>
+              <stop offset="65%" stop-color="#1a1e2e"/>
+              <stop offset="100%" stop-color="#121626"/>
+            </linearGradient>
+            <linearGradient id="bsgJacket" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#2d3654"/>
+              <stop offset="100%" stop-color="#181d30"/>
+            </linearGradient>
+            <linearGradient id="bsgSkin" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#fff0e6"/>
+              <stop offset="100%" stop-color="#fbd5c5"/>
+            </linearGradient>
+          </defs>
+
+          <!-- 넓은 어깨 후드 집업 / 자켓 -->
+          <path d="M52 430 C62 308 100 264 170 264 C240 264 278 308 288 430 Z" fill="url(#bsgJacket)"/>
+          <!-- 이너 화이트 티셔츠 -->
+          <path d="M138 268 L170 338 L202 268 Z" fill="#e6ecf8"/>
+          <path d="M136 270 L170 342 L204 270" fill="none" stroke="#22e6ff" stroke-width="3.5"/>
+          <!-- 자켓 지퍼 / 포인트 -->
+          <line x1="170" y1="342" x2="170" y2="430" stroke="#475569" stroke-width="4"/>
+          <rect x="206" y="340" width="46" height="22" rx="6" fill="rgba(255,190,79,0.16)" stroke="#ffbe4f" stroke-width="2"/>
+          <text x="229" y="355" text-anchor="middle" fill="#ffbe4f" font-size="10.5" font-weight="700" font-family="Noto Sans KR">TAXI</text>
+
+          <!-- 목 -->
+          <rect x="148" y="218" width="44" height="58" rx="14" fill="url(#bsgSkin)"/>
+          <path d="M148 232 Q170 248 192 232" fill="rgba(205,150,135,0.35)"/>
+
+          <!-- 게이밍 헤드셋 (목에 걸친 모습) -->
+          <path d="M122 248 Q170 296 218 248" fill="none" stroke="#111422" stroke-width="11" stroke-linecap="round"/>
+          <rect x="102" y="238" width="26" height="38" rx="10" fill="#1e253d" stroke="#22e6ff" stroke-width="3"/>
+          <rect x="212" y="238" width="26" height="38" rx="10" fill="#1e253d" stroke="#ff4fa3" stroke-width="3"/>
+
+          <!-- 귀 -->
+          <ellipse cx="104" cy="166" rx="10" ry="16" fill="url(#bsgSkin)"/>
+          <ellipse cx="236" cy="166" rx="10" ry="16" fill="url(#bsgSkin)"/>
+
+          <!-- 얼굴형 (남성적인 턱선) -->
+          <path d="M108 142 C108 92 135 72 170 72 C205 72 232 92 232 142 C232 194 202 232 170 232 C138 232 108 194 108 142 Z" fill="url(#bsgSkin)"/>
+
+          <!-- 숏컷 / 덮은 머리 (스타일리시한 시스루 댄디컷) -->
+          <path d="M98 148 C96 82 132 50 170 50 C208 50 244 82 242 148 L228 158 C226 126 218 106 206 132 C196 106 184 96 172 136 C160 98 148 102 136 136 C126 108 116 118 112 158 Z" fill="url(#bsgHair)"/>
+          <!-- 옆머리 잔머리 포인트 -->
+          <path d="M106 142 L98 176 L112 162 Z" fill="url(#bsgHair)"/>
+          <path d="M234 142 L242 176 L228 162 Z" fill="url(#bsgHair)"/>
+          <!-- 윗머리 네온 하이라이트 -->
+          <path d="M132 76 Q170 62 208 76" fill="none" stroke="rgba(34,230,255,0.28)" stroke-width="5" stroke-linecap="round"/>
+
+          <!-- 표정 -->
+          ${brows}
+          ${eyes}
+          ${blush}
+          ${mouth}
+          ${extra}
+        </svg>
+      `;
+    }
+
+    // ================= 시나리오 데이터 (백승균 루트) =================
+    const story = {
+      start: [
+        { chapter: 'PROLOGUE', bg: 'pc-hall', showChar: false, speaker: 'nar', text: '새벽 2시 14분. 바람이 차가운 밤, 나는いつもの처럼 단골인 「제로백 PC방」으로 들어섰다.' },
+        { chapter: 'PROLOGUE', bg: 'pc-hall', showChar: false, speaker: 'nar', text: '문 앞에 방금 도착한 택시 한 대가 비상등을 끄고 떠나고 있다. 이 시간에 택시를 타고 PC방까지 오는 사람은… 설마.' },
+        { chapter: 'CH.1 • 택시 타고 온 42번', bg: 'seat-42', showChar: true, expr: 'focused', speaker: 'yujin', text: '하, 역시 제로백 마우스 감도가 최고라니까… 오늘도 밤새 달려볼까.' },
+        { chapter: 'CH.1 • 택시 타고 온 42번', bg: 'seat-42', showChar: true, expr: 'blush', anim: 'shake', speaker: 'yujin', text: '으악! 깜짝이야! …뭐야, 너 언제부터 거기 서 있었어? 하, 하소동 청구아파트에서 걸어온 거 아니야, 그냥 택시 좀 탄 것뿐이라고!' },
+        {
+          chapter: 'CH.1 • 택시 타고 온 42번',
+          bg: 'seat-42',
+          showChar: true,
+          expr: 'pout',
+          speaker: 'yujin',
+          text: '야, 너 혹시 아까 내가 택시에서 내리는 거 봤냐? 그리고 친구들한테 내가 매일 밤 여기 온다는 거 절대 비밀이야!',
+          choices: [
+            { text: '비밀? 대신 오늘 내 옆자리에서 밤새 듀오 해주면 지켜줄게.', aff: 15, next: 'ch1_sweet' },
+            { text: '하소동 청구아파트에서 여기까지 택시라니, PC방에 진심이네!', aff: 10, next: 'ch1_tease' },
+            { text: '입 무거운 건 자신 있어. 나도 밤새 게임할 건데 잘 부탁해.', aff: 8, next: 'ch1_calm' }
+          ]
+        }
+      ],
+      ch1_sweet: [
+        { chapter: 'CH.1 • 택시 타고 온 42번', bg: 'seat-42', showChar: true, expr: 'blush', anim: 'blush', speaker: 'yujin', text: '뭐… 뭐야, 그런 거래를 그렇게 자연스럽게 해? 알겠어, 대신 너 못 하면 잔소리 엄청 할 거다.' },
+        { chapter: 'CH.1 • 택시 타고 온 42번', bg: 'seat-42', showChar: true, expr: 'happy', speaker: 'yujin', text: '좋아, 오늘 41번 자리는 네 전용 VIP 석으로 임명한다.', next: 'ch2_intro' }
+      ],
+      ch1_tease: [
+        { chapter: 'CH.1 • 택시 타고 온 42번', bg: 'seat-42', showChar: true, expr: 'pout', anim: 'shake', speaker: 'yujin', text: '아씨, 밤에 춥고 귀찮으니까 택시 타는 거지! 버스 기다리는 동안 한 판 더 돌릴 수 있다고!' },
+        { chapter: 'CH.1 • 택시 타고 온 42번', bg: 'seat-42', showChar: true, expr: 'happy', speaker: 'yujin', text: '…뭐, 어차피 제로백 PC방까지 딱 5분이면 오니까 이득이야.', next: 'ch2_intro' }
+      ],
+      ch1_calm: [
+        { chapter: 'CH.1 • 택시 타고 온 42번', bg: 'seat-42', showChar: true, expr: 'happy', anim: 'bounce', speaker: 'yujin', text: '오, 역시 통하는 게 있네! 우리 비밀 공범 같은 느낌이라 좀 멋있는데?' },
+        { chapter: 'CH.1 • 택시 타고 온 42번', bg: 'seat-42', showChar: true, expr: 'normal', speaker: 'yujin', text: '좋아, 로그인해. 내가 오늘 완벽하게 캐리해 줄게.', next: 'ch2_intro' }
+      ],
+      ch2_intro: [
+        { chapter: 'CH.2 • 위기의 전화벨', bg: 'seat-42', showChar: true, expr: 'focused', speaker: 'nar', text: '한창 게임이 무르익던 새벽 3시. 승균의 휴대폰이 책상 위에서 요란하게 울렸다. 화면에 뜬 이름은 [절친 김민수].' },
+        { chapter: 'CH.2 • 위기의 전화벨', bg: 'seat-42', showChar: true, expr: 'blush', anim: 'shake', speaker: 'yujin', text: '큰일 났다! 얘 지금 내가 하소동 청구아파트 침대에서 자고 있는 줄 아는데! 어떡하지?' },
+        {
+          chapter: 'CH.2 • 위기의 전화벨',
+          bg: 'seat-42',
+          showChar: true,
+          expr: 'focused',
+          speaker: 'yujin',
+          text: '빨리 작전 좀 짜줘! 이 기계식 키보드 소리 들키면 나 진짜 끝장이야!',
+          choices: [
+            { text: '내 손을 뻗어 승균의 키보드를 덮고, 숨죽여 기다린다.', aff: 20, next: 'ch2_cover' },
+            { text: '빨리 제로백 먹거리 존으로 끌고 가서 조용히 받게 한다.', aff: 15, next: 'ch2_ramen' },
+            { text: '모른 척 내 키보드만 더 신나게 타닥타닥 두드린다.', aff: -10, next: 'ch2_busted' }
+          ]
+        }
+      ],
+      ch2_cover: [
+        { chapter: 'CH.2 • 위기의 전화벨', bg: 'seat-42', showChar: true, expr: 'blush', anim: 'blush', speaker: 'nar', text: '승균이 급히 헤드셋을 벗고 전화를 받는 동안, 나는 자연스럽게 그의 키보드 위로 손을 포개어 소음을 막았다.' },
+        { chapter: 'CH.2 • 위기의 전화벨', bg: 'seat-42', showChar: true, expr: 'blush', speaker: 'yujin', text: '(통화 종료) 하… 살았다. 근데 아까 너랑 거리 너무 가까웠던 거 아니냐… 심장 멎는 줄 알았네.', next: 'ch3_intro' }
+      ],
+      ch2_ramen: [
+        { chapter: 'CH.2 • 위기의 전화벨', bg: 'ramen-bar', showChar: true, expr: 'happy', anim: 'bounce', speaker: 'yujin', text: '후… 완벽한 알리바이였다! "어, 나 하소동 집에서 라면 끓여 먹는 중~" 이랬더니 바로 믿더라.' },
+        { chapter: 'CH.2 • 위기의 전화벨', bg: 'ramen-bar', showChar: true, expr: 'normal', speaker: 'yujin', text: '그나저나 여기 온 김에 진짜 소떡소떡이랑 라면 하나씩 시킬래? 내가 쏜다!', next: 'ch3_intro' }
+      ],
+      ch2_busted: [
+        { chapter: 'CH.2 • 위기의 전화벨', bg: 'seat-42', showChar: true, expr: 'pout', anim: 'shake', speaker: 'yujin', text: '야야야! 키보드 소리 다 들어가잖아! 결국 민수가 "너 어디냐, 제로백 PC방이지?" 하고 의심하고 끊었어!' },
+        { chapter: 'CH.2 • 위기의 전화벨', bg: 'seat-42', showChar: true, expr: 'pout', speaker: 'yujin', text: '진짜 너무하네… 그래도 배는 고프니까 라면이나 먹고 생각하자.', next: 'ch3_intro' }
+      ],
+      ch3_intro: [
+        { chapter: 'CH.3 • 새벽 택시와 청구아파트', bg: 'ramen-bar', showChar: true, expr: 'happy', speaker: 'nar', text: '라면과 소떡소떡을 나눠 먹다 보니 어느덧 새벽 4시 45분. 이제 돌아갈 시간이 되었다.' },
+        { chapter: 'CH.3 • 새벽 택시와 청구아파트', bg: 'dawn-street', showChar: true, expr: 'normal', speaker: 'yujin', text: '오늘 덕분에 진짜 재밌었어. 솔직히 맨날 혼자 택시 타고 와서 게임만 하니까 좀 심심했거든.' },
+        { chapter: 'CH.3 • 새벽 택시와 청구아파트', bg: 'dawn-street', showChar: true, expr: 'blush', anim: 'blush', speaker: 'yujin', text: '저기, 택시 곧 오는데… 하소동 청구아파트 쪽으로 같이 탈래? 택시비는 당연히 내가 낼게.',
+          choices: [
+            { text: '응, 같이 타자. 내일도 제로백 PC방에서 너 기다릴게.', aff: 25, next: 'ending_check' },
+            { text: '좋아! 앞으로 친구들 전화 올 때마다 내가 알리바이 맡아줄게.', aff: 12, next: 'ending_check' },
+            { text: '괜찮아, 나 걸어갈게. 택시 늦기 전에 얼른 타!', aff: -5, next: 'ending_check' }
+          ]
+        }
+      ]
+    };
+
+    // ================= 게임 상태 =================
+    let currentSceneKey = 'start';
+    let currentIndex = 0;
+    let affection = 30;
+    let backlog = [];
+    let isTyping = false;
+    let typingTimer = null;
+    let fullText = '';
+    let waitingChoice = false;
+
+    const sceneBg = document.getElementById('scene-bg');
+    const chapterLabel = document.getElementById('chapter-label');
+    const affectionFill = document.getElementById('affection-fill');
+    const affectionVal = document.getElementById('affection-val');
+    const characterStage = document.getElementById('character-stage');
+    const yujinWrap = document.getElementById('yujin-wrap');
+    const speakerTag = document.getElementById('speaker-tag');
+    const dialogueText = document.getElementById('dialogue-text');
+    const nextIndicator = document.getElementById('next-indicator');
+    const choicesContainer = document.getElementById('choices-container');
+
+    function updateAffection(delta) {
+      affection = Math.max(0, Math.min(100, affection + delta));
+      affectionFill.style.width = `${affection}%`;
+      affectionVal.textContent = `${affection}%`;
+
+      if (delta > 0) {
+        playSfxHeart();
+        const heart = document.createElement('div');
+        heart.className = 'floating-heart';
+        heart.textContent = `♥ +${delta}`;
+        heart.style.left = `${46 + Math.random() * 8}%`;
+        heart.style.top = '34%';
+        document.body.appendChild(heart);
+        setTimeout(() => heart.remove(), 1350);
+      }
+    }
+
+    function applyBackground(bg) {
+      sceneBg.className = `bg-${bg}`;
+      renderSceneProps(bg);
+    }
+
+    function renderNode() {
+      const list = story[currentSceneKey];
+      const node = list[currentIndex];
+      if (!node) return;
+
+      chapterLabel.textContent = node.chapter || '';
+      applyBackground(node.bg || 'pc-hall');
+
+      if (node.showChar) {
+        characterStage.classList.remove('hidden');
+        yujinWrap.innerHTML = getYujinSVG(node.expr || 'normal');
+        yujinWrap.classList.remove('anim-bounce', 'anim-shake', 'anim-blush');
+        void yujinWrap.offsetWidth;
+        if (node.anim === 'bounce') yujinWrap.classList.add('anim-bounce');
+        if (node.anim === 'shake') yujinWrap.classList.add('anim-shake');
+        if (node.anim === 'blush') yujinWrap.classList.add('anim-blush');
+      } else {
+        characterStage.classList.add('hidden');
+      }
+
+      speakerTag.className = '';
+      if (node.speaker === 'yujin') {
+        speakerTag.textContent = '백승균';
+        dialogueText.classList.remove('narration');
+      } else if (node.speaker === 'me') {
+        speakerTag.textContent = '나';
+        speakerTag.classList.add('speaker-me');
+        dialogueText.classList.remove('narration');
+      } else {
+        speakerTag.classList.add('speaker-nar');
+        dialogueText.classList.add('narration');
+      }
+
+      backlog.push({
+        speaker: node.speaker === 'yujin' ? '백승균' : node.speaker === 'me' ? '나' : '나레이션',
+        type: node.speaker,
+        text: node.text
+      });
+
+      startTypewriter(node.text, () => {
+        if (node.choices) {
+          showChoices(node.choices);
+        } else {
+          nextIndicator.classList.add('visible');
+        }
+      });
+    }
+
+    function startTypewriter(text, onDone) {
+      clearInterval(typingTimer);
+      isTyping = true;
+      waitingChoice = false;
+      choicesContainer.classList.remove('show');
+      nextIndicator.classList.remove('visible');
+      fullText = text;
+      dialogueText.textContent = '';
+
+      let i = 0;
+      typingTimer = setInterval(() => {
+        dialogueText.textContent += text[i];
+        i++;
+        if (i >= text.length) {
+          clearInterval(typingTimer);
+          isTyping = false;
+          if (onDone) onDone();
+        }
+      }, 28);
+    }
+
+    function showChoices(choices) {
+      waitingChoice = true;
+      nextIndicator.classList.remove('visible');
+      choicesContainer.innerHTML = '';
+      choices.forEach((choice) => {
+        const btn = document.createElement('button');
+        btn.className = 'choice-btn';
+        btn.textContent = choice.text;
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          playSfxChoice();
+          updateAffection(choice.aff || 0);
+          choicesContainer.classList.remove('show');
+          waitingChoice = false;
+          if (choice.next === 'ending_check') {
+            showEnding();
+          } else {
+            currentSceneKey = choice.next;
+            currentIndex = 0;
+            renderNode();
+          }
+        });
+        choicesContainer.appendChild(btn);
+      });
+      choicesContainer.classList.add('show');
+    }
+
+    function advance() {
+      if (waitingChoice) return;
+      const list = story[currentSceneKey];
+      const node = list[currentIndex];
+      if (!node) return;
+
+      if (isTyping) {
+        clearInterval(typingTimer);
+        dialogueText.textContent = fullText;
+        isTyping = false;
+        if (node.choices) {
+          showChoices(node.choices);
+        } else {
+          nextIndicator.classList.add('visible');
+        }
+        return;
+      }
+
+      playSfxClick();
+      if (node.next) {
+        currentSceneKey = node.next;
+        currentIndex = 0;
+        renderNode();
+      } else if (currentIndex + 1 < list.length) {
+        currentIndex++;
+        renderNode();
+      }
+    }
+
+    function showEnding() {
+      const endingScreen = document.getElementById('ending-screen');
+      const badge = document.getElementById('ending-badge');
+      const title = document.getElementById('ending-title');
+      const desc = document.getElementById('ending-desc');
+      const score = document.getElementById('ending-affection');
+
+      score.textContent = `${affection}%`;
+
+      if (affection >= 75) {
+        badge.textContent = 'TRUE • HAPPY ENDING';
+        title.textContent = '하소동 청구아파트행, 둘만의 택시';
+        desc.textContent = '새벽 택시 뒷자리, 승균이 조심스럽게 내 손을 잡으며 말했다. "친구들한테는 비밀인데… 이제 PC방 오는 이유, 절반은 너 때문이야." 창밖의 네온빛이 따뜻하게 번졌다.';
+      } else if (affection >= 50) {
+        badge.textContent = 'BESTIE • ACCOMPLICE ENDING';
+        title.textContent = '제로백 최고의 비밀 공범';
+        desc.textContent = '우리는 완벽한 알리바이 파트너가 되었다. 친구들이 승균을 찾을 때마다 자연스럽게 둘러대 주고, 새벽이면 제로백 41·42번 자리에서 소떡소떡과 게임을 즐기는 사이가 되었다.';
+      } else {
+        badge.textContent = 'NORMAL • BUSTED ENDING';
+        title.textContent = '들켜버린 새벽 출석체크';
+        desc.textContent = '택시는 놓치고, 친구들에게는 제로백 PC방에 있다는 사실이 들통났다! 승균은 머리를 감싸 쥐며 울상을 지었지만, "내일 다시 와서 해명 좀 도와줘…"라며 씩 웃었다.';
+      }
+      endingScreen.classList.add('show');
+    }
+
+    function resetGame() {
+      currentSceneKey = 'start';
+      currentIndex = 0;
+      affection = 30;
+      backlog = [];
+      waitingChoice = false;
+      affectionFill.style.width = '30%';
+      affectionVal.textContent = '30%';
+      document.getElementById('ending-screen').classList.remove('show');
+      choicesContainer.classList.remove('show');
+      renderNode();
+    }
+
+    // ================= 이벤트 바인딩 =================
+    document.getElementById('btn-start').addEventListener('click', () => {
+      playSfxChoice();
+      document.getElementById('title-screen').classList.add('hidden');
+      renderNode();
+    });
+
+    document.getElementById('dialogue-box').addEventListener('click', advance);
+
+    document.getElementById('btn-restart').addEventListener('click', () => {
+      playSfxClick();
+      resetGame();
+    });
+
+    document.getElementById('btn-replay').addEventListener('click', () => {
+      playSfxChoice();
+      resetGame();
+    });
+
+    document.getElementById('btn-sfx').addEventListener('click', (e) => {
+      sfxEnabled = !sfxEnabled;
+      e.target.textContent = sfxEnabled ? '효과음 ON' : '효과음 OFF';
+    });
+
+    document.getElementById('btn-log').addEventListener('click', () => {
+      playSfxClick();
+      const body = document.getElementById('log-body');
+      body.innerHTML = backlog.map(item => `
+        <div class="log-item">
+          <div class="log-speaker ${item.type}">${item.speaker}</div>
+          <div class="log-line">${item.text}</div>
+        </div>
+      `).join('');
+      document.getElementById('log-modal').classList.add('open');
+    });
+
+    document.getElementById('btn-close-log').addEventListener('click', () => {
+      document.getElementById('log-modal').classList.remove('open');
+    });
+
+    document.getElementById('log-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'log-modal') {
+        document.getElementById('log-modal').classList.remove('open');
+      }
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.code === 'Space' || e.code === 'Enter') {
+        const titleHidden = document.getElementById('title-screen').classList.contains('hidden');
+        const logOpen = document.getElementById('log-modal').classList.contains('open');
+        const endingShow = document.getElementById('ending-screen').classList.contains('show');
+        if (titleHidden && !logOpen && !endingShow) {
+          e.preventDefault();
+          advance();
+        }
+      }
+    });
+
+    // 초기화
+    initParticles();
+    renderSceneProps('pc-hall');
+  </script>
+</body>
+</html>
